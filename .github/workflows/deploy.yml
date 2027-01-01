@@ -1,0 +1,34 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    if: vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: |
+          (cd src && zip -qr ../code.zip .)
+          aws lambda update-function-code --function-name signoff-request --zip-file fileb://code.zip --query LastModified
+          aws lambda wait function-updated-v2 --function-name signoff-request
+          aws lambda update-function-code --function-name signoff-notify --zip-file fileb://code.zip --query LastModified
+          aws lambda wait function-updated-v2 --function-name signoff-notify
+          aws lambda update-function-code --function-name signoff-decide --zip-file fileb://code.zip --query LastModified
+          aws lambda wait function-updated-v2 --function-name signoff-decide
