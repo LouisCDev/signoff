@@ -27,8 +27,8 @@ jobs:
       - run: |
           (cd src && zip -qr ../code.zip .)
           aws lambda update-function-code --function-name signoff-request --zip-file fileb://code.zip --query LastModified
-          aws lambda wait function-updated-v2 --function-name signoff-request
+          aws lambda wait function-updated --function-name signoff-request
           aws lambda update-function-code --function-name signoff-notify --zip-file fileb://code.zip --query LastModified
-          aws lambda wait function-updated-v2 --function-name signoff-notify
+          aws lambda wait function-updated --function-name signoff-notify
           aws lambda update-function-code --function-name signoff-decide --zip-file fileb://code.zip --query LastModified
-          aws lambda wait function-updated-v2 --function-name signoff-decide
+          aws lambda wait function-updated --function-name signoff-decide
