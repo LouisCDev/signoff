@@ -2,12 +2,7 @@
 
 Holds an infrastructure change until a person approves it. A request starts a Step Functions execution that emails a link, waits, and applies the change only after approval.
 
-```mermaid
-flowchart LR
-  R[Request Lambda] --> W[Wait for approval] -- email link --> H((Approver))
-  H -- approve --> A[Scale the ECS service]
-  H -- reject or 15 minutes --> X[Nothing changes]
-```
+![signoff architecture on AWS](docs/architecture.png)
 
 Opening the link only shows a page. The decision is a POST, so mail scanners that follow links cannot approve a change.
 
